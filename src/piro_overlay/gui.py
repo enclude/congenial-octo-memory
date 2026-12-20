@@ -3348,6 +3348,9 @@ class MainWindow(QMainWindow):
         if getattr(self, "act_theme", None) is not None:
             mode = "light" if self.act_theme.isChecked() else "dark"
             self.act_theme.setIcon(ui_theme.icon("sun" if mode == "light" else "moon", size=16))
+        if hasattr(self, "empty_icon"):
+            icon = ui_theme.icon("play-file", color=tokens["accent"], size=48)
+            self.empty_icon.setPixmap(icon.pixmap(QSize(48, 48), self.devicePixelRatioF()))
         self._refresh_transport_icons()
         if getattr(self, "edit_pos_btn", None) is not None:
             _apply_icon(self.edit_pos_btn, "move", 18, None)
@@ -3394,7 +3397,7 @@ class MainWindow(QMainWindow):
         self.progress.setProperty("kind", "labeled")
         bar.addPermanentWidget(self.progress)
         # Adres strony projektu (marka ShotHUD) — klikalny, po prawej stronie paska.
-        site = QLabel(f'<a href="{SITE_URL}" style="color: inherit;">shothud.com</a>')
+        site = QLabel(f'<a href="{SITE_URL}">shothud.com</a>')
         site.setOpenExternalLinks(True)
         site.setToolTip(_TR("site_tooltip"))
         set_role(site, "muted")
@@ -3449,8 +3452,8 @@ class MainWindow(QMainWindow):
         root = QHBoxLayout(central)
 
         left = QVBoxLayout()
-        left.setContentsMargins(SPACING["sp_4"], SPACING["sp_4"],
-                                SPACING["sp_4"], SPACING["sp_4"])
+        left.setContentsMargins(SPACING["sp_2"], SPACING["sp_2"],
+                                SPACING["sp_2"], SPACING["sp_4"])
         left.setSpacing(SPACING["sp_6"])
         left.addWidget(self._input_group())
         left.addWidget(self._sync_group())
@@ -3463,7 +3466,7 @@ class MainWindow(QMainWindow):
         left_scroll = QScrollArea()
         left_scroll.setWidgetResizable(True)
         left_scroll.setWidget(left_container)
-        left_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        left_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
         left_scroll.setMinimumWidth(380)
 
         right = QVBoxLayout()
@@ -3603,10 +3606,14 @@ class MainWindow(QMainWindow):
 
     def _empty_state_page(self) -> QWidget:
         """Stan pusty podglądu: co to jest, co zrobić, czym to zrobić (skill §10)."""
-        page = QWidget()
+        page = QFrame()
+        set_role(page, "dropZone")
         v = QVBoxLayout(page)
         v.setSpacing(SPACING["sp_3"])
         v.addStretch(1)
+        self.empty_icon = QLabel()
+        self.empty_icon.setAlignment(Qt.AlignCenter)
+        v.addWidget(self.empty_icon)
         title = QLabel(_TR("empty_title"))
         set_role(title, "title")
         title.setAlignment(Qt.AlignCenter)

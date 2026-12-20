@@ -254,7 +254,7 @@ _STRINGS: dict[str, dict[Lang, str]] = {
         Lang.EN: "The render did not finish. FFmpeg exited with an error — "
                  "technical details are under “Show Details”."},
     "act_open_folder": {Lang.PL: "Otwórz folder", Lang.EN: "Open folder"},
-    "empty_title": {Lang.PL: "Brak wideo", Lang.EN: "No video"},
+    "empty_title": {Lang.PL: "Dodaj nagranie", Lang.EN: "Add a video"},
     "empty_hint": {Lang.PL: "Przeciągnij tu plik albo użyj Ctrl+O",
                    Lang.EN: "Drop a file here or press Ctrl+O"},
     # --- oś czasu, podgląd (iteracja V) ---
