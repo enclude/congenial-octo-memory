@@ -33,7 +33,7 @@ import json
 
 from PySide6.QtCore import (
     QEvent, QLocale, QObject, QPoint, QPointF, QRect, QRectF, QSettings, QSize, QSizeF, Qt,
-    QThread, QTimer, QUrl, Signal,
+    QSignalBlocker, QThread, QTimer, QUrl, Signal,
 )
 from PySide6.QtGui import (
     QAction, QColor, QDesktopServices, QFontMetrics, QIcon, QImage, QKeySequence,
@@ -1564,7 +1564,7 @@ class BatchDialog(QWidget):
         for label, val in (("MP4 (H.264)", "mp4"), ("WebM (VP9)", "webm"),
                            ("GIF (animowany)", "gif")):
             self._format_combo.addItem(label, val)
-        self._format_combo.currentIndexChanged.connect(lambda *_: self._refresh())
+        self._format_combo.currentIndexChanged.connect(self._on_batch_format_changed)
         opts.add_row("Format", self._format_combo)
 
         # Warianty wyjścia — KAŻDY zaznaczony daje osobne zadanie w kolejce per plik
@@ -1579,7 +1579,7 @@ class BatchDialog(QWidget):
         self._variant_timer_chk = QCheckBox("Płynący zegar od T0")
         self._variant_timer_chk.setToolTip(
             "Wariant „timer”: nakładka ze strzałami + płynący zegar od T0")
-        self._variant_trim_chk = QCheckBox("Przycięcie")
+        self._variant_trim_chk = QCheckBox("Przycięcie (tylko MP4)")
         self._variant_trim_chk.setToolTip(
             "Wariant „trim”: samo przycięcie nagrania, bez żadnej nakładki")
         for chk, key, default in (
@@ -1813,6 +1813,15 @@ class BatchDialog(QWidget):
 
     def _on_variant_toggled(self, settings_key: str, on: bool) -> None:
         QSettings().setValue(settings_key, on)
+        self._refresh()
+
+    def _on_batch_format_changed(self) -> None:
+        mp4 = self._format_combo.currentData() == "mp4"
+        # trim_video koduje H.264/AAC. Zachowaj wybór użytkownika po powrocie do MP4.
+        with QSignalBlocker(self._variant_trim_chk):
+            self._variant_trim_chk.setEnabled(mp4)
+            self._variant_trim_chk.setChecked(
+                mp4 and QSettings().value("ui/batch/variant_trim", False, type=bool))
         self._refresh()
 
     def _selected_variants(self) -> list[pipeline.BatchVariant]:

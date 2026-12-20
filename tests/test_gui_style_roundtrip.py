@@ -8,6 +8,7 @@ skala pokazywana w procentach) NIE może zmienić wartości zapisywanych w
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
 import pytest
 
@@ -103,3 +104,18 @@ def test_meta_override_applies_to_session_and_settings(app):
     # Wyczyszczenie pola przywraca wartość z API.
     win.meta_track_edit.clear()
     assert win.session.nazwa_toru == "Z API"
+
+
+def test_batch_trim_only_for_mp4(app: QApplication, monkeypatch: pytest.MonkeyPatch,
+                                 tmp_path: Path) -> None:
+    settings = gui.QSettings(str(tmp_path / "batch.ini"), gui.QSettings.IniFormat)
+    settings.setValue("ui/batch/variant_trim", True)
+    monkeypatch.setattr(gui, "QSettings", lambda: settings)
+    dialog = gui.BatchDialog(None, None, OverlayStyle())
+    combo = dialog._format_combo
+    for fmt in ("webm", "gif", "mp4"):
+        combo.setCurrentIndex(combo.findData(fmt))
+        assert dialog._variant_trim_chk.isEnabled() == (fmt == "mp4")
+        assert any(v.no_overlay for v in dialog._selected_variants()) == (fmt == "mp4")
+        assert any(not v.no_overlay for v in dialog._selected_variants())
+    dialog.deleteLater()
