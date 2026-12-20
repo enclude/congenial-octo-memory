@@ -7,14 +7,15 @@
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <div class="scanlines" aria-hidden="true"></div>
-
   <header class="masthead">
     <div class="brand">
-      <span class="brand-mark">▶</span>
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <path fill="currentColor" d="M2 5h7v30H2zm11 0h5l20 15-20 15h-5z"/>
+        <path fill="#101217" d="M19 14l8 6-8 6z"/>
+      </svg>
       <h1>PIRO<span class="thin">OVERLAY</span></h1>
     </div>
-    <p class="tagline">split · czas · hit factor — prosto na Twoim wideo</p>
+    <p class="tagline">Split, czas i hit factor na Twoim wideo</p>
   </header>
 
   <main class="wizard">
@@ -27,8 +28,13 @@
         <div class="dropzone" id="dropzone" tabindex="0" role="button"
              aria-label="Wybierz lub upuść plik wideo">
           <input type="file" id="file-input" accept=".mp4,.mov,.mkv,.avi" hidden>
-          <p class="dz-big">przeciągnij plik tutaj</p>
-          <p class="dz-small">albo kliknij — MP4 · MOV · MKV · AVI</p>
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor"
+               stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M24 30V6m-9 9 9-9 9 9M6 28v8a5 5 0 0 0 5 5h26a5 5 0 0 0 5-5v-8"/>
+          </svg>
+          <p class="dz-big">Przeciągnij wideo tutaj</p>
+          <p class="dz-small">MP4 · MOV · MKV · AVI</p>
+          <span class="btn btn-accent">Wybierz plik</span>
         </div>
         <div class="upload-progress" id="upload-progress" hidden>
           <div class="bar"><div class="bar-fill" id="upload-bar"></div></div>
@@ -43,22 +49,22 @@
       <div class="step-rail"><span class="step-no">02</span><span class="step-tick">✓</span></div>
       <div class="step-body">
         <h2>Oś czasu strzałów</h2>
-        <p class="hint">Opcjonalna, gdy zaznaczysz „bez nakładki” — ale jeśli ją podasz,
-          auto-przycięcie użyje jej (ostatni strzał + margines) do lepszego wyniku.</p>
+        <p class="hint">Oś czasu pozwala przyciąć nagranie po ostatnim strzale z zapasem.
+          W trybie „Bez nakładki” możesz ją pominąć.</p>
         <div class="tabs" role="tablist">
           <button class="tab active" data-tab="id" role="tab">ID z kalkulatora</button>
           <button class="tab" data-tab="timeline" role="tab">Wklej oś czasu</button>
         </div>
         <div class="tab-pane" id="pane-id">
           <div class="row">
-            <input type="number" id="session-id" min="1" placeholder="np. 128" class="mono">
+            <input type="number" id="session-id" aria-label="ID z kalkulatora" min="1" placeholder="np. 128" class="mono">
             <button class="btn" id="fetch-id">Pobierz</button>
             <button class="btn" id="detect-id-btn">🔎 Wykryj z audio</button>
           </div>
           <p class="analyze-result mono" id="detect-id-result" hidden></p>
         </div>
         <div class="tab-pane" id="pane-timeline" hidden>
-          <textarea id="timeline-text" rows="3" class="mono"
+          <textarea id="timeline-text" aria-label="Oś czasu strzałów" rows="3" class="mono"
             placeholder="1: 2.81s | 2: 4.63s (+1.82s) | 3: 6.02s (+1.39s)"></textarea>
           <button class="btn" id="parse-timeline">Zastosuj</button>
         </div>
@@ -68,14 +74,13 @@
         </div>
         <div class="row meta-override">
           <label class="field-inline">Tor
-            <input type="text" id="meta-track" maxlength="200" placeholder="z API (albo puste)"></label>
+            <input type="text" id="meta-track" maxlength="200" placeholder="Opcjonalnie"></label>
           <label class="field-inline">Uczestnik
-            <input type="text" id="meta-participant" maxlength="200" placeholder="z API (albo puste)"></label>
+            <input type="text" id="meta-participant" maxlength="200" placeholder="Opcjonalnie"></label>
         </div>
-        <p class="hint">Puste pola = wartości pobrane z API. Wpisz, aby nadpisać nazwę toru
-          lub uczestnika na nakładce (przy wklejonej osi czasu to jedyne źródło metadanych).</p>
+        <p class="hint">Zostaw pola puste, aby użyć danych z kalkulatora.</p>
         <label class="check"><input type="checkbox" id="no-overlay-check">
-          Bez nakładki — tylko przytnij wideo (oś czasu wpływa jedynie na auto-przycięcie)</label>
+          Bez nakładki — tylko przytnij wideo</label>
       </div>
     </section>
 
@@ -123,7 +128,7 @@
       <div class="step-body">
         <h2>Render</h2>
         <div class="row">
-          <select id="format-select">
+          <select id="format-select" aria-label="Format wideo">
             <option value="mp4">MP4 (H.264)</option>
             <option value="webm">WebM (VP9)</option>
             <option value="gif">GIF</option>
@@ -152,7 +157,7 @@
       <a id="site-link" href="https://shothud.com" target="_blank" rel="noopener">shothud.com</a></p>
   </footer>
 
-  <div class="toast mono" id="toast" hidden></div>
+  <div class="toast mono" id="toast" role="status" hidden></div>
   <script src="/static/app.js"></script>
 </body>
 </html>
