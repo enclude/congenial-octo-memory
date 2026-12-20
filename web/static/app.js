@@ -44,7 +44,12 @@ async function apiError(resp) {
   }
 }
 
+document.querySelectorAll('.step[data-state="locked"]').forEach((step) => {
+  step.inert = true;
+});
+
 function setStep(id, state) {
+  $(id).inert = state === "locked";
   $(id).dataset.state = state;
 }
 
@@ -189,8 +194,8 @@ $("no-overlay-check").addEventListener("change", () => {
 });
 
 function syncTrimEndFromDuration() {
-  const t0 = Number($("t0-input").value);
-  const dur = Number($("duration-input").value);
+  const t0 = $("t0-input").valueAsNumber;
+  const dur = $("duration-input").valueAsNumber;
   if (Number.isNaN(t0) || Number.isNaN(dur)) return;
   $("trim-end").value = (t0 + dur).toFixed(1);
 }
@@ -344,9 +349,11 @@ $("scrub").addEventListener("input", () => {
 /* ── krok 5: render ─────────────────────────────────────────── */
 
 function refreshRenderReady() {
-  const hasT0 = $("t0-input").value !== "";
+  const hasT0 = Number.isFinite($("t0-input").valueAsNumber);
   const sessionOk = job.noOverlay || job.hasSession;
-  if (sessionOk && hasT0) unlock("step-render");
+  const ready = job.id && sessionOk && hasT0;
+  $("render-btn").disabled = !ready;
+  if (ready) unlock("step-render");
 }
 
 $("render-btn").addEventListener("click", async () => {
@@ -354,7 +361,7 @@ $("render-btn").addEventListener("click", async () => {
     format: job.noOverlay ? "mp4" : $("format-select").value,
     lang: $("lang-select").value,
     clock: $("clock-check").checked,
-    t0: Number($("t0-input").value),
+    t0: $("t0-input").valueAsNumber,
     trim_start: $("trim-start").value === "" ? null : Number($("trim-start").value),
     trim_end: $("trim-end").value === "" ? null : Number($("trim-end").value),
     no_overlay: job.noOverlay,
