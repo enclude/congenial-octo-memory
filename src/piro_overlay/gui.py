@@ -1273,6 +1273,8 @@ class BatchRowWidget(QWidget):
         lay.addWidget(self._src_icon)
 
         self._info = QLabel("")
+        self._info.setTextFormat(Qt.PlainText)
+        self._info.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         self._info.setMinimumWidth(190)
         self._info.setProperty("role", "muted")
         lay.addWidget(self._info, 2)
@@ -1318,7 +1320,6 @@ class BatchRowWidget(QWidget):
         lay.addWidget(self._del_btn)
 
         self.update_row(row)
-        self._update_elided_name()
 
     _ID_SOURCE_ICONS = {
         "tone": ("detect", "🔊", "ID odczytane z sygnału tonowego w audio"),
@@ -1350,12 +1351,14 @@ class BatchRowWidget(QWidget):
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
-        self._update_elided_name()
+        self._update_elided_text()
 
-    def _update_elided_name(self) -> None:
+    def _update_elided_text(self) -> None:
         fm = QFontMetrics(self._name.font())
         avail = max(40, self._name.width())
         self._name.setText(fm.elidedText(self._name_full, Qt.ElideMiddle, avail))
+        self._info.setText(self._info.fontMetrics().elidedText(
+            " ".join(self._info_full.splitlines()), Qt.ElideRight, self._info.width()))
 
     def set_session_id(self, value: int) -> None:
         """Ustawia ID w spinboxie (wyemituje `id_changed` → aktualizacja wiersza)."""
@@ -1390,33 +1393,32 @@ class BatchRowWidget(QWidget):
                 getattr(sess, "nazwa_toru", None), getattr(sess, "uczestnik", None)) if x)
             shots = f"{sess.total_shots} strz." if sess is not None else ""
             tech = f"T0={p['t0']:.2f}s · przyc. {p['trim_start']:.1f}–{p['trim_end']:.1f}s"
-            self._info.setText(" · ".join(x for x in (meta, shots, tech) if x))
+            self._info_full = " · ".join(x for x in (meta, shots, tech) if x)
             set_role(self._info, "success")
-            self._info.setToolTip("\n".join(x for x in (meta, shots, tech) if x))
         elif row.status == BatchRowStatus.FAILED:
-            self._info.setText(f"błąd: {row.error}")
+            self._info_full = f"błąd: {row.error}"
             set_role(self._info, "danger")
-            self._info.setToolTip(row.error)
         elif row.status == BatchRowStatus.PREPARING:
-            self._info.setText("przygotowuję…")
+            self._info_full = "przygotowuję…"
             set_role(self._info, "warning")
         elif row.status == BatchRowStatus.DETECTING:
-            self._info.setText("wykrywam ID z audio…")
+            self._info_full = "wykrywam ID z audio…"
             set_role(self._info, "warning")
         elif row.status == BatchRowStatus.NEEDS_ID:
             # po nieudanej detekcji `row.error` niesie „nie wykryto ID — podaj ręcznie"
-            self._info.setText(row.error or "podaj ID")
+            self._info_full = row.error or "podaj ID"
             set_role(self._info, "warning")
         elif row.status == BatchRowStatus.PENDING and row.error:
             # ID z dopasowania po czasie (nie z sygnału tonowego) — podpowiedź do
             # sprawdzenia przed „Przygotuj wszystkie"; znika przy ręcznej zmianie ID
-            self._info.setText(row.error)
+            self._info_full = row.error
             set_role(self._info, "warning")
-            self._info.setToolTip(row.error)
         else:
-            self._info.setText("gotowe — kliknij ⤓ albo „Przygotuj wszystkie”")
+            self._info_full = "gotowe — kliknij ⤓ albo „Przygotuj wszystkie”"
             set_role(self._info, "muted")
-            self._info.setToolTip("")
+        self._info.setToolTip(self._info_full)
+        self._info.setAccessibleName(self._info_full)
+        self._update_elided_text()
 
 
 _sanitize_filename_part = pipeline.sanitize_filename_part   # domena; alias dla starych wywołań

@@ -119,3 +119,18 @@ def test_batch_trim_only_for_mp4(app: QApplication, monkeypatch: pytest.MonkeyPa
         assert any(v.no_overlay for v in dialog._selected_variants()) == (fmt == "mp4")
         assert any(not v.no_overlay for v in dialog._selected_variants())
     dialog.deleteLater()
+
+
+def test_batch_status_tracks_current_row(app: QApplication) -> None:
+    row = gui.BatchRow("1", "demo.mp4", None, status=gui.BatchRowStatus.FAILED,
+                       error="Nie udało się pobrać danych. " * 10)
+    widget = gui.BatchRowWidget(row)
+    widget.resize(780, 48)
+    widget.show()
+    app.processEvents()
+    assert widget._info.text().endswith("…")
+    assert row.error in widget._info.toolTip()
+    row.status = gui.BatchRowStatus.DETECTING
+    widget.update_row(row)
+    assert widget._info.toolTip() == widget._info.text() == "wykrywam ID z audio…"
+    widget.close()
