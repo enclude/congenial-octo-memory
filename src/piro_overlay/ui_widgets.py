@@ -6,7 +6,7 @@ Towarzysz `ui_theme.py`; skopiowany ze skilla `python-desktop-ux`
 `ui_theme.apply_theme` (fallback: wbudowany zestaw ciemny).
 
 Widgets
-    SectionHeader      bold title + optional collapse chevron + rule (replaces QGroupBox)
+    SectionHeader      bold title + optional collapse chevron (replaces QGroupBox)
     FormSection        SectionHeader + QFormLayout with token spacing
     Switch             painted on/off toggle (QAbstractButton, animated)
     SegmentedControl   exclusive segment buttons (replaces a QRadioButton pair)
@@ -95,12 +95,8 @@ def _focus_ring(p: QPainter, rect: QRectF, radius: float, tokens: dict[str, str]
 # SectionHeader / FormSection
 # ---------------------------------------------------------------------------
 
-class SectionHeader(QWidget):
-    """Section title with a 1 px rule; optional chevron collapses ``set_content``.
-
-    Replaces ``QGroupBox("Wejście")``: the title becomes a bold label
-    (``role=section``), the frame becomes a single line under the title.
-    """
+class SectionHeader(QFrame):
+    """Section title with an optional chevron that collapses the attached content."""
 
     toggled = Signal(bool)   # True = expanded
 
@@ -108,14 +104,14 @@ class SectionHeader(QWidget):
         super().__init__(parent)
         self._content: QWidget | None = None
         self._expanded = True
-        lay = QVBoxLayout(self)
-        lay.setContentsMargins(0, 0, 0, 0)
-        lay.setSpacing(SPACING["sp_1"])
-        row = QHBoxLayout()
-        row.setContentsMargins(0, 0, 0, 0)
+        self.setProperty("role", "sectionHeader")
+        row = QHBoxLayout(self)
+        row.setContentsMargins(SPACING["sp_2"], SPACING["sp_1"],
+                               SPACING["sp_2"], SPACING["sp_1"])
         row.setSpacing(SPACING["sp_1"])
         self.chevron = QToolButton()
-        self.chevron.setProperty("kind", "ghost")
+        self.chevron.setProperty("kind", "chevron")
+        self.chevron.setAccessibleName(title)
         self.chevron.setArrowType(Qt.DownArrow)
         self.chevron.setFixedSize(20, 20)
         self.chevron.setFocusPolicy(Qt.TabFocus)
@@ -129,15 +125,10 @@ class SectionHeader(QWidget):
         self.trailing = QHBoxLayout()   # slot for small actions (reset, help)
         self.trailing.setSpacing(SPACING["sp_1"])
         row.addLayout(self.trailing)
-        lay.addLayout(row)
-        rule = QFrame()
-        rule.setProperty("role", "separator")
-        rule.setFrameShape(QFrame.NoFrame)
-        rule.setFixedHeight(1)
-        lay.addWidget(rule)
 
     def set_title(self, title: str) -> None:
         self.label.setText(title)
+        self.chevron.setAccessibleName(title)
 
     def set_content(self, widget: QWidget) -> None:
         """Widget shown/hidden by the chevron (usually the section body)."""
@@ -177,7 +168,7 @@ class FormSection(QWidget):
         lay.addWidget(self.header)
         self.body = QWidget()
         self.form = QFormLayout(self.body)
-        self.form.setContentsMargins(SPACING["sp_4"], 0, 0, 0)
+        self.form.setContentsMargins(SPACING["sp_2"], 0, 0, 0)
         self.form.setHorizontalSpacing(SPACING["sp_2"])
         self.form.setVerticalSpacing(SPACING["sp_2"])
         self.form.setLabelAlignment(Qt.AlignLeft | Qt.AlignVCenter)

@@ -30,14 +30,14 @@ from typing import Any
 
 TOKENS: dict[str, dict[str, str]] = {
     "dark": {
-        "bg": "#1F1F1F",
-        "surface": "#2A2A2C",
-        "surface_alt": "#353538",
-        "border": "#3F3F43",
-        "border_strong": "#78787F",
-        "text": "#F2F2F2",
-        "text_muted": "#A0A0A8",
-        "text_disabled": "#6E6E76",
+        "bg": "#10151D",
+        "surface": "#1A222E",
+        "surface_alt": "#242F3E",
+        "border": "#354256",
+        "border_strong": "#65778E",
+        "text": "#F1F5FC",
+        "text_muted": "#B0BED1",
+        "text_disabled": "#8999AD",
         "accent": "#FFC400",
         "accent_hover": "#FFD033",
         "accent_pressed": "#E0AC00",
@@ -52,14 +52,14 @@ TOKENS: dict[str, dict[str, str]] = {
         "selection_text": "#1A1200",
     },
     "light": {
-        "bg": "#F3F3F3",
+        "bg": "#EDF2F8",
         "surface": "#FFFFFF",
-        "surface_alt": "#ECECEE",
-        "border": "#D5D5D9",
-        "border_strong": "#8A8A90",
-        "text": "#1B1B1F",
-        "text_muted": "#5C5C63",
-        "text_disabled": "#9A9AA1",
+        "surface_alt": "#E2EAF4",
+        "border": "#CAD6E5",
+        "border_strong": "#78899F",
+        "text": "#172437",
+        "text_muted": "#4F6179",
+        "text_disabled": "#6A7A90",
         "accent": "#8A6100",
         "accent_hover": "#986A00",
         "accent_pressed": "#6B4B00",
@@ -69,7 +69,7 @@ TOKENS: dict[str, dict[str, str]] = {
         "success": "#0F7B0F",
         "warning": "#B45309",
         "info": "#0F6CBD",
-        "focus": "#1B1B1F",
+        "focus": "#172437",
         "selection_bg": "#FFC400",
         "selection_text": "#1A1200",
     },
@@ -508,6 +508,8 @@ QToolBar::separator { width: 1px; background: $border; margin: ${sp_1}px ${sp_2}
    z ~9 przycisków (v0.51.0) inaczej nie mieści się w oknie 1180 px (zmierzone
    `sizeHint()`: ~1172 px z domyślnym paddingiem QToolButton, zero zapasu). */
 QToolBar QToolButton { padding: 0 ${sp_1}px; }
+QToolBar QToolButton:!hover:!focus:!checked { border-color: transparent; }
+QToolBar QToolButton:checked { background: $accent_subtle; border-color: $accent; }
 
 /* ---- lists / tables --------------------------------------------------- */
 QListView, QTreeView, QTableView {
@@ -533,6 +535,18 @@ QDialogButtonBox QPushButton { min-width: 80px; }
 QFrame[role="panel"] { background: $surface; border: 1px solid $border; border-radius: ${r_lg}px; }
 QFrame[role="separator"] { background: $border; max-height: 1px; min-height: 1px; border: none; }
 QWidget[role="inspector"] { background: $surface; }
+QFrame[role="dropZone"] {
+    background: $surface; border: 1px dashed $border_strong; border-radius: ${r_lg}px;
+}
+QFrame[role="sectionHeader"] {
+    background: $surface; border-left: 3px solid $accent; border-radius: ${r_sm}px;
+}
+QToolButton[kind="chevron"] {
+    background: transparent; border: 1px solid transparent; padding: 0;
+    min-width: 0; min-height: 0;
+}
+QToolButton[kind="chevron"]:hover { background: $surface_alt; }
+QToolButton[kind="chevron"]:focus { border-color: $focus; }
 /* podgląd wideo: ciemne/neutralne płótno pod letterboxem, tekst zastępczy muted */
 QLabel[role="preview"] { background: $bg; color: $text_muted; }
 """
