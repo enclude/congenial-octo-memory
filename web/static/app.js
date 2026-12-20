@@ -117,7 +117,7 @@ function upload(file) {
   });
   xhr.addEventListener("error", () => toast("Błąd sieci przy uploadzie."));
   xhr.open("POST", "/api/jobs");
-  xhr.setRequestHeader("X-Filename", file.name);
+  xhr.setRequestHeader("X-Filename-UTF8", encodeURIComponent(file.name));
   xhr.send(file);
 }
 

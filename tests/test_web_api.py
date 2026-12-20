@@ -44,6 +44,18 @@ def test_upload_sets_cookie_and_probes(client: TestClient, tiny_video: Path):
     assert (data["width"], data["height"]) == (320, 240)
 
 
+@pytest.mark.parametrize(("header", "value", "name"), [
+    ("X-Filename-UTF8", "%C5%81%C3%B3d%C5%BA%20%2520.mp4", "Łódź %20.mp4"),
+    ("X-Filename", "test%20.mp4", "test%20.mp4"),
+])
+def test_upload_preserves_filename(client: TestClient, tiny_video: Path,
+                                   header: str, value: str, name: str) -> None:
+    r = client.post("/api/jobs", content=tiny_video.read_bytes(), headers={header: value})
+    assert r.status_code == 201
+    job = client.app.state.store.get(r.json()["id"], r.cookies["piro_sid"])
+    assert job.orig_filename == name
+
+
 def test_upload_rejects_bad_extension(client: TestClient, tiny_video: Path):
     r = _upload(client, tiny_video, name="clip.exe")
     assert r.status_code == 422

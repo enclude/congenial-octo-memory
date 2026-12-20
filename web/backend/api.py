@@ -10,6 +10,7 @@ import shutil
 import uuid
 from pathlib import Path
 from typing import Literal
+from urllib.parse import unquote
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import FileResponse, StreamingResponse
@@ -37,7 +38,7 @@ def version() -> dict:
     """Wersja aplikacji + link do repo — stopka frontendu (jedno źródło prawdy: __init__.py)."""
     return {"version": __version__, "repo": _REPO_URL, "site": _SITE_URL}
 
-# Kontenery wideo przyjmowane na wejściu (rozszerzenie z nagłówka X-Filename;
+# Kontenery wideo przyjmowane na wejściu (rozszerzenie z nazwy pliku;
 # faktyczną zawartość i tak weryfikuje ffmpeg.probe po zapisie).
 _EXT_WHITELIST = {".mp4", ".mov", ".mkv", ".avi"}
 _STEM_SAFE_RE = re.compile(r"[^\w\- ]", re.UNICODE)
@@ -69,7 +70,7 @@ def _get_job(request: Request, job_id: str, sid: str) -> Job:
 
 @router.post("/jobs", status_code=201)
 async def create_job(request: Request, sid: str = Depends(ensure_sid)) -> dict:
-    """Upload wideo surowym strumieniem (body = plik, nazwa w X-Filename).
+    """Upload wideo surowym strumieniem (body = plik, nazwa w X-Filename-UTF8 lub X-Filename).
 
     Surowy strumień zamiast multipart: czysty licznik bajtów (413 w trakcie,
     nie po fakcie) i zero zależności python-multipart.
@@ -88,7 +89,8 @@ async def create_job(request: Request, sid: str = Depends(ensure_sid)) -> dict:
             status_code=429,
             detail="Serwer jest chwilowo przeciążony — spróbuj ponownie za chwilę.")
 
-    filename = request.headers.get("x-filename") or "video.mp4"
+    encoded = request.headers.get("x-filename-utf8")
+    filename = unquote(encoded) if encoded else request.headers.get("x-filename") or "video.mp4"
     ext = Path(filename).suffix.lower() or ".mp4"
     if ext not in _EXT_WHITELIST:
         raise HTTPException(
