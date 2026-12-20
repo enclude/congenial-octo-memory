@@ -541,6 +541,7 @@ QFrame[role="dropZone"] {
 QFrame[role="sectionHeader"] {
     background: $surface; border-left: 3px solid $accent; border-radius: ${r_sm}px;
 }
+QToolButton[transport="true"], QToolButton[transport="true"]:focus { padding: 0; min-width: 24px; }
 QToolButton[kind="chevron"] {
     background: transparent; border: 1px solid transparent; padding: 0;
     min-width: 0; min-height: 0;

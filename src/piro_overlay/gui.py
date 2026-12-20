@@ -3330,8 +3330,24 @@ class MainWindow(QMainWindow):
         set_kind(render_tb, "primary")
         tb.addWidget(render_tb)
         self._render_tb = render_tb
+        self.act_cancel.visibleChanged.connect(self._fit_toolbar)
+        self.act_open_folder.visibleChanged.connect(self._fit_toolbar)
 
         self._refresh_icons()
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        self._fit_toolbar()
+
+    def _fit_toolbar(self) -> None:
+        # Qt skraca wszystkie etykiety naraz, także „Renderuj”.
+        extra = self.act_cancel.isVisible() or self.act_open_folder.isVisible()
+        compact = self.width() < (1360 if extra else 1200)
+        style = Qt.ToolButtonIconOnly if compact else Qt.ToolButtonTextBesideIcon
+        for action in (self.act_fetch, self.act_auto_trim, self.act_theme):
+            self.toolbar.widgetForAction(action).setToolButtonStyle(style)
+        detect = self.toolbar.widgetForAction(self.act_detect_start)
+        detect.setToolButtonStyle(style if extra or self.width() < 1000 else Qt.ToolButtonTextBesideIcon)
 
     def _refresh_icons(self) -> None:
         """Retint every icon after a theme switch (colors baked into pixmaps).
@@ -3354,6 +3370,7 @@ class MainWindow(QMainWindow):
         self._refresh_transport_icons()
         if getattr(self, "edit_pos_btn", None) is not None:
             _apply_icon(self.edit_pos_btn, "move", 18, None)
+            self.edit_pos_btn.setMinimumWidth(self.edit_pos_btn.sizeHint().width())
         if getattr(self, "fit_btn", None) is not None:
             _apply_icon(self.fit_btn, "fit", 18, _TR("preview_fit"))
         if getattr(self, "zoom_range_btn", None) is not None:
@@ -3476,7 +3493,7 @@ class MainWindow(QMainWindow):
         self._build_player()
         bar = QHBoxLayout()
         bar.setContentsMargins(0, 0, 0, SPACING["sp_2"])
-        bar.setSpacing(SPACING["sp_2"])
+        bar.setSpacing(SPACING["sp_1"])
         self._build_transport(bar)
         # „Edytuj pozycje" ma ikonę + tekst (jest przełącznikiem trybu, nazwa musi
         # być czytelna); „Dopasuj"/„Zoom Od–Do" są sam-ikonowe z tooltipem — to
@@ -3519,6 +3536,8 @@ class MainWindow(QMainWindow):
         self.edit_pos_btn.setSizePolicy(QSizePolicy.Minimum, QSizePolicy.Fixed)
         self.preview_time_label = QLabel("")
         set_role(self.preview_time_label, "mono")
+        for btn in (*self.transport_btns, self.fit_btn, self.zoom_range_btn, self.save_frame_btn):
+            btn.setProperty("transport", True)
         bar.addWidget(self.preview_time_label)
         right.addLayout(bar)
 
